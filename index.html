@@ -417,17 +417,30 @@ table.itin { width:100%; border-collapse:collapse; margin-top:8px }
 .tabs { display:flex; width:100%; max-width:520px; margin-inline:auto }
 .tabs button[hidden] { display:none }
 .screens.one { grid-template-columns:minmax(0, 1fr); width:100%; max-width:520px; margin-inline:auto }
+
+.top-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px }
+.top-row .intro { flex:1 1 320px; min-width:0 }
+.top-row .tabs { flex:0 1 440px; margin:0 }
+details.about { border:0; padding:0; margin:2px 0 0; background:none; box-shadow:none }
+details.about > summary { display:inline-block; padding:0; min-height:0; border:0; background:none; color:var(--muted); font-size:13px; line-height:18px; font-weight:480; cursor:pointer; list-style:none }
+details.about > summary::after { content:" +" }
+details.about[open] > summary::after { content:" \2212" }
+.screens.one { max-width:760px }
+.screens.one .phone { max-width:none }
+@media (width < 60rem) { .top-row .tabs { flex:1 1 100% } }
 </style>
 
 <div class="page">
+  <div class="top-row">
   <div class="intro">
     <h1>Trip setup, as Alex and a guest would see it</h1>
-    <p>A mock-up of the organizer flow in the group trips PRD: seven steps, filled with what is known for Alex's birthday weekend. Prices are web prices read on 11/28/2026 and 11/29/2026. Nothing is booked and no host or vendor has been asked. Tap through; nothing is saved.</p>
+    <details class="about"><summary>About this mock-up</summary><p>A mock-up of the organizer flow in the group trips PRD: seven steps, filled with what is known for Alex's birthday weekend. Prices are web prices read on 11/28/2026 and 11/29/2026. Nothing is booked and no host or vendor has been asked. Tap through; nothing is saved.</p></details>
   </div>
   <div class="tabs" role="tablist" aria-label="Screen">
     <button id="tab-org" role="tab" aria-selected="true" aria-controls="wrap-org">Organizer</button>
     <button id="tab-guest" role="tab" aria-selected="false" aria-controls="wrap-guest">Guest</button>
     <button id="tab-both" role="tab" aria-selected="false">Side by side</button>
+  </div>
   </div>
   <div class="screens">
     <!-- ORGANIZER -->
@@ -996,7 +1009,9 @@ table.itin { width:100%; border-collapse:collapse; margin-top:8px }
   $('guest-foot').addEventListener('click', function (ev) { var t = ev.target.closest('[data-rsvp]'); if (!t) return; G.rsvp = t.dataset.rsvp; renderGuest(); });
   var mq = window.matchMedia('(width < 60rem)'), cur = 'org';
   function show(w) { if (mq.matches && w === 'both') w = 'org'; cur = w; ['org', 'guest', 'both'].forEach(function (k) { $('tab-' + k).setAttribute('aria-selected', String(w === k)); });
-    $('tab-both').hidden = mq.matches; $('wrap-org').hidden = w === 'guest'; $('wrap-guest').hidden = w === 'org'; document.querySelector('.screens').classList.toggle('one', w !== 'both'); }
+    $('tab-both').hidden = mq.matches; $('wrap-org').hidden = w === 'guest'; $('wrap-guest').hidden = w === 'org'; document.querySelector('.screens').classList.toggle('one', w !== 'both'); fit(); }
+  function fit() { [].forEach.call(document.querySelectorAll('.phone'), function (el) { if (mq.matches || el.parentElement.hidden) { el.style.height = ''; return; } var top = el.getBoundingClientRect().top + window.scrollY; el.style.height = Math.max(460, Math.min(900, window.innerHeight - top - 16)) + 'px'; }); }
+  window.addEventListener('resize', fit); window.addEventListener('load', fit);
   $('tab-org').addEventListener('click', function () { show('org'); });
   $('tab-guest').addEventListener('click', function () { show('guest'); });
   $('tab-both').addEventListener('click', function () { show('both'); });
