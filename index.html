@@ -413,6 +413,10 @@ table.itin { width:100%; border-collapse:collapse; margin-top:8px }
 .itin td.when { width:92px; color:var(--muted); white-space:nowrap }
 .itin .what { color:var(--strong); font-weight:560 }
 .itin .note { display:block; color:var(--muted); font-size:13px; line-height:18px }
+
+.tabs { display:flex; width:100%; max-width:520px; margin-inline:auto }
+.tabs button[hidden] { display:none }
+.screens.one { grid-template-columns:minmax(0, 1fr); width:100%; max-width:520px; margin-inline:auto }
 </style>
 
 <div class="page">
@@ -423,6 +427,7 @@ table.itin { width:100%; border-collapse:collapse; margin-top:8px }
   <div class="tabs" role="tablist" aria-label="Screen">
     <button id="tab-org" role="tab" aria-selected="true" aria-controls="wrap-org">Organizer</button>
     <button id="tab-guest" role="tab" aria-selected="false" aria-controls="wrap-guest">Guest</button>
+    <button id="tab-both" role="tab" aria-selected="false">Side by side</button>
   </div>
   <div class="screens">
     <!-- ORGANIZER -->
@@ -990,10 +995,11 @@ table.itin { width:100%; border-collapse:collapse; margin-top:8px }
   $('gsheet-close').addEventListener('click', function () { gsheet(null); });
   $('guest-foot').addEventListener('click', function (ev) { var t = ev.target.closest('[data-rsvp]'); if (!t) return; G.rsvp = t.dataset.rsvp; renderGuest(); });
   var mq = window.matchMedia('(width < 60rem)'), cur = 'org';
-  function show(w) { cur = w; $('tab-org').setAttribute('aria-selected', String(w === 'org')); $('tab-guest').setAttribute('aria-selected', String(w === 'guest'));
-    $('wrap-org').hidden = mq.matches && w !== 'org'; $('wrap-guest').hidden = mq.matches && w !== 'guest'; }
+  function show(w) { if (mq.matches && w === 'both') w = 'org'; cur = w; ['org', 'guest', 'both'].forEach(function (k) { $('tab-' + k).setAttribute('aria-selected', String(w === k)); });
+    $('tab-both').hidden = mq.matches; $('wrap-org').hidden = w === 'guest'; $('wrap-guest').hidden = w === 'org'; document.querySelector('.screens').classList.toggle('one', w !== 'both'); }
   $('tab-org').addEventListener('click', function () { show('org'); });
   $('tab-guest').addEventListener('click', function () { show('guest'); });
+  $('tab-both').addEventListener('click', function () { show('both'); });
   mq.addEventListener('change', function () { show(cur); });
   render(true); show(cur);
 })();
