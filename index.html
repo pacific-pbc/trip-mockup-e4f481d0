@@ -429,6 +429,7 @@ details.about[open] > summary::after { content:" \2212" }
 .screens.one .phone { max-width:none }
 @media (width < 60rem) { .top-row .tabs { flex:1 1 100% } }
 .screens.one .screen-label { display:none }
+.card > img.house { width:100%; aspect-ratio:16/9; object-fit:cover; display:block }
 </style>
 
 <div class="page">
@@ -490,7 +491,7 @@ details.about[open] > summary::after { content:" \2212" }
       </div>
     </div>
   </div>
-  <p class="credits">Mountain photos from Wikimedia Commons. Park City: InSapphoWeTrust, CC BY-SA 2.0. Snowbasin: Gyejournal, CC BY-SA 4.0. Brighton: CC BY-SA 2.5.</p>
+  <p class="credits">House photos are from each host's Airbnb listing and belong to the host. Mountain photos from Wikimedia Commons. Park City: InSapphoWeTrust, CC BY-SA 2.0. Snowbasin: Gyejournal, CC BY-SA 4.0. Brighton: CC BY-SA 2.5.</p>
 </div>
 
 <script>
@@ -515,12 +516,13 @@ details.about[open] > summary::after { content:" \2212" }
       sum: 'Two mountains for one trip, with the shortest ride from the airport and the lowest price.', pros: ['Two mountains side by side, and Brighton is a favourite with snowboarders', '45 to 50 minutes from the airport', 'The lowest lift ticket: $195 a day'], cons: ['You stay in the valley and ride up the canyon each morning', 'After a storm the canyon road can close, which can cost a ski morning'],
       meta: '45 to 50 min from the airport · Ikon pass' }
   ];
+  var P = 'https://a0.muscache.com/im/pictures/';
   var STAY = [
-    { name: 'Lakeview Haven', town: 'Huntsville', pick: true, total: 5337, nights: 4, sleeps: 'Sleeps 12 · 6 bedrooms, all king beds · 4 baths',
+    { name: 'Lakeview Haven', photo: P + 'prohost-api/Hosting-649501991349853841/original/b02dab40-de78-4428-af0c-427cf2c45fb8.jpeg?im_w=720', town: 'Huntsville', pick: true, total: 5337, nights: 4, sleeps: 'Sleeps 12 · 6 bedrooms, all king beds · 4 baths',
       sum: 'The best house for being together: the most space, a sauna and a hot tub.', pros: ['15 acres above the reservoir, with sunrise over the water', 'A sauna and a hot tub', 'Room for one long dinner table', '4 nights, Thursday to Monday, in one price'], cons: ['Every bed is a king, so rooms suit couples', 'No candles allowed, on a cake included', '15 to 20 minutes to the lifts', 'The highest price of the three'], note: 'all in, Thursday to Monday · found price, 11/28/2026' },
-    { name: 'Snowbasin Home', town: 'Mountain Green', total: 3905, nights: 3, sleeps: 'Sleeps 12 · 6 bedrooms · 5.5 baths',
+    { name: 'Snowbasin Home', photo: P + 'hosting/Hosting-1693663325001937976/original/7a8deb2d-0b8b-4e38-bafb-8438c9bdb032.jpeg?im_w=720', town: 'Mountain Green', total: 3905, nights: 3, sleeps: 'Sleeps 12 · 6 bedrooms · 5.5 baths',
       sum: 'The most time on snow: 10 minutes from the lifts.', pros: ['Warm, dry boots and gloves every morning', 'A large hot tub', '10 minutes to the lifts', 'Anything you ask us for arrives fastest here'], cons: ['A plain house on a neighbourhood street, with less of a view', 'No reviews yet'], note: 'all in, Friday to Monday; Thursday not yet priced · found price, 11/28/2026' },
-    { name: 'Windriver Hideaway', town: 'Eden', total: 3364, nights: 3, sleeps: 'Sleeps 12 · 7 bedrooms · 5 baths',
+    { name: 'Windriver Hideaway', photo: P + 'prohost-api/Hosting-1300729863465218918/original/f4fe3fb6-6584-4bff-b598-d17d5e134b70.jpeg?im_w=720', town: 'Eden', total: 3364, nights: 3, sleeps: 'Sleeps 12 · 7 bedrooms · 5 baths',
       sum: 'The lowest price, and you can cancel until 1/10/2027.', pros: ['A home theater and a hot tub', 'Free to cancel until 1/10/2027', 'The lowest price of the three'], cons: ['25 to 30 minutes to the lifts, so mornings start earlier', 'Often booked, so it may go'], note: 'all in, Friday to Monday; Thursday not yet priced · found price, 11/28/2026' }
   ];
   var CHEF = [
@@ -792,7 +794,7 @@ details.about[open] > summary::after { content:" \2212" }
       if (!L()) return head('Choose a place to stay', 'Choose a location first.');
       if (!L().searched) return head('Choose a place to stay', 'Houses near ' + L().name + ' are not searched yet.') + '<div class="choice pending"><div class="choice-top"><span class="choice-name">Three houses for ' + N + ' people</span>' + badge('Researching') + '</div><p class="trade">We will show three houses with a price a night. No dated price was found for this location yet.</p></div>';
       return head('Choose a place to stay', 'Three houses near ' + L().name + '.') + '<div class="car">' + STAY.map(function (o, i) {
-        return '<div class="card" data-on="' + (S.stay === i) + '"><div class="photo">' + (o.link ? '<a href="' + o.link + '" target="_blank" rel="noopener">See the photos on the listing</a>' : 'Photos from the listing') + '</div><div class="choice-top"><h3>' + o.name + '</h3>' + (o.pick ? badge('Our pick') : '') + '</div><p class="lead">' + o.sum + '</p><p class="meta">' + o.town + ' · ' + o.sleeps + '</p><div class="big">' + money(o.total / o.nights) + ' <span class="meta">a night</span></div><p class="meta">' + money(o.total) + ' for ' + o.nights + ' nights, ' + o.note + '</p>' + det('stay' + i, 'Pros and cons', procon(o)) + choose('stay', i) + '</div>'; }).join('') + '</div>' + moreStay() +
+        return '<div class="card" data-on="' + (S.stay === i) + '">' + (o.photo ? '<img class="house" src="' + o.photo + '" alt="' + o.name + '" referrerpolicy="no-referrer">' : '<div class="photo">Photos from the listing</div>') + '<div class="choice-top"><h3>' + o.name + '</h3>' + (o.pick ? badge('Our pick') : '') + '</div><p class="lead">' + o.sum + '</p><p class="meta">' + o.town + ' · ' + o.sleeps + '</p><div class="big">' + money(o.total / o.nights) + ' <span class="meta">a night</span></div><p class="meta">' + money(o.total) + ' for ' + o.nights + ' nights, ' + o.note + '</p>' + det('stay' + i, 'Pros and cons', procon(o)) + choose('stay', i) + '</div>'; }).join('') + '</div>' + moreStay() +
         '<div class="notice"><b>You confirm the house yourself,</b> since it is booked in your name. We check everything with the host first.</div>'; } },
     { stop: 2, name: '', est: function () { return total(!per()); }, html: function () {
       var c = cats(), mine = total(!per());
@@ -1012,6 +1014,7 @@ details.about[open] > summary::after { content:" \2212" }
   function show(w) { if (mq.matches && w === 'both') w = 'org'; cur = w; ['org', 'guest', 'both'].forEach(function (k) { $('tab-' + k).setAttribute('aria-selected', String(w === k)); });
     $('tab-both').hidden = mq.matches; $('wrap-org').hidden = w === 'guest'; $('wrap-guest').hidden = w === 'org'; document.querySelector('.screens').classList.toggle('one', w !== 'both'); fit(); }
   function fit() { [].forEach.call(document.querySelectorAll('.phone'), function (el) { if (mq.matches || el.parentElement.hidden) { el.style.height = ''; return; } var top = el.getBoundingClientRect().top + window.scrollY; el.style.height = Math.max(460, Math.min(900, window.innerHeight - top - 16)) + 'px'; }); }
+  document.addEventListener('error', function (ev) { var el = ev.target; if (el && el.classList && el.classList.contains('house')) { var d = document.createElement('div'); d.className = 'photo'; d.textContent = 'Photos from the listing'; el.replaceWith(d); } }, true);
   window.addEventListener('resize', fit); window.addEventListener('load', fit);
   $('tab-org').addEventListener('click', function () { show('org'); });
   $('tab-guest').addEventListener('click', function () { show('guest'); });
