@@ -438,10 +438,16 @@ details.about[open] > summary::after { content:" \2212" }
 @media (width >= 60rem) { .top-row { height:72px } }
 @media (prefers-reduced-motion: reduce) { .top-row .tabs { transition:none } }
 
-.composer { background:var(--hover); border:1px solid var(--edge-control); border-radius:12px; padding:4px 4px 4px 6px }
+@media (width < 60rem) { .phone { min-height:calc(100dvh - 24px); overflow:clip } body { padding-bottom:0 } .credits { padding-block:16px 24px } }
+@media (width >= 60rem) { .screens.one .phone { height:auto; min-height:calc(100dvh - 48px); overflow:clip } .screens.one .scroll { overflow:visible } .screens.one .flow-head { position:sticky; top:0; z-index:2 } .screens.one .foot { position:sticky; bottom:0 } }
+.composer { display:grid; gap:4px; background:var(--hover); border:1px solid var(--edge-control); border-radius:16px; padding:10px 8px 8px 14px }
+.foot-composer { display:grid; gap:8px }
+.foot:not(:has(> :not([hidden]))) { display:none }
+.foot-composer .cap { padding-left:2px }
 .composer:focus-within { border-color:var(--focus) }
-.composer-line { display:flex; align-items:center; gap:8px }
-.composer-field { flex:1; min-width:0; border:0; background:transparent; color:var(--strong); font-family:var(--font); font-size:15px; line-height:20px; font-weight:400; letter-spacing:0; padding:6px 0; resize:none; outline:none; overflow-y:auto }
+.composer-line { display:flex; align-items:center; gap:4px; margin-left:-8px }
+.composer-line .grow { flex:1 }
+.composer-field { display:block; width:100%; min-width:0; border:0; background:transparent; color:var(--strong); font-family:var(--font); font-size:15px; line-height:20px; font-weight:400; letter-spacing:0; padding:2px 6px 2px 0; max-height:124px; resize:none; outline:none; overflow-y:auto }
 .composer-ctl, .composer-send { flex:none; width:32px; height:32px; display:grid; place-items:center; padding:0; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer }
 .composer-ctl:hover { background:var(--selected); color:var(--strong) }
 .composer-send { background:var(--action); color:var(--on-action) }
@@ -479,6 +485,7 @@ details.about[open] > summary::after { content:" \2212" }
           </div>
         </div>
         <div class="foot">
+          <div class="foot-composer" id="foot-composer" hidden></div>
           <div class="est-line" id="est" hidden></div>
           <div class="nav">
             <button class="btn btn-primary" id="next">Next</button>
@@ -903,12 +910,15 @@ details.about[open] > summary::after { content:" \2212" }
     $('org-page').innerHTML = load
       ? head('Planning your trip', '') + '<div class="tools">' + TOOLS.map(function (t, i) { if (i > S.step) return '';
           var done = i < S.step; return '<div class="tool"><span class="' + (done ? 'tick' : 'spin') + '" aria-hidden="true">' + (done ? '✓' : '') + '</span><div><code>' + t[0] + '</code><span class="tline">' + t[1] + '</span>' + (done ? '<span class="tline"><span aria-hidden="true">→ </span>' + t[2] + '</span>' : '') + '</div></div>'; }).join('') + (S.step >= TOOLS.length ? '<p class="tools-done">Your trip is ready.</p>' : '') + '</div>'
-      : head('Where to?', 'Tell us about the trip in your own words. Paste an invite if you have one.') +
-        '<div class="composer"><div class="composer-line"><button type="button" class="composer-ctl" aria-label="Add to your message">' + ICO('<path d="M5 12h14M12 5v14"/>') + '</button><textarea class="composer-field" id="trip-prompt" aria-label="Message" rows="3">' + S.prompt + '</textarea><button type="button" class="composer-ctl" aria-label="Talk instead of type">' + ICO('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>') + '</button><button type="button" class="composer-send" id="composer-send" aria-label="Send">' + ICO('<path d="M12 19V5M5 12l7-7 7 7"/>') + '</button></div></div><p class="cap">Example request.</p>';
-    var ta0 = document.getElementById('trip-prompt'); if (ta0) { ta0.style.height = 'auto'; ta0.style.height = Math.min(164, ta0.scrollHeight) + 'px'; }
+      : head('Where to?', 'Tell us about the trip in your own words. Paste an invite if you have one.');
+    var fc = $('foot-composer'); fc.hidden = load;
+    fc.innerHTML = load ? '' : '<p class="cap">Example request.</p><div class="composer"><textarea class="composer-field" id="trip-prompt" aria-label="Message" rows="2">' + S.prompt + '</textarea>' +
+      '<div class="composer-line"><button type="button" class="composer-ctl" aria-label="Add to your message">' + ICO('<path d="M5 12h14M12 5v14"/>') + '</button><span class="grow"></span>' +
+      '<button type="button" class="composer-ctl" aria-label="Talk instead of type">' + ICO('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>') + '</button><button type="button" class="composer-send" id="composer-send" aria-label="Plan my trip">' + ICO('<path d="M12 19V5M5 12l7-7 7 7"/>') + '</button></div></div>';
+    var ta0 = document.getElementById('trip-prompt'); if (ta0) { ta0.style.height = 'auto'; ta0.style.height = Math.min(124, ta0.scrollHeight) + 'px'; }
     $('bar').innerHTML = ''; $('stop-count').textContent = '';
     $('back').hidden = true; $('flow-nav').hidden = true; $('show-est').hidden = true; $('tt').hidden = true; $('est').hidden = true; $('skip').hidden = true;
-    $('next').hidden = load; $('next').disabled = false; $('next').textContent = 'Plan my trip';
+    $('next').hidden = true; $('next').disabled = false; $('next').textContent = 'Plan my trip';
     $('guest-foot').hidden = true;
     $('guest-page').innerHTML = '<div class="gcard"><h3>No trip yet</h3><p class="lead">The guest page appears once the trip is created.</p></div>';
   }
@@ -920,6 +930,7 @@ details.about[open] > summary::after { content:" \2212" }
   var prevAt = -1;
   function enter(cls) { var el = $('org-page'); el.className = 'scroll'; void el.offsetWidth; el.className = 'scroll ' + cls; }
   function render(top) {
+    $('foot-composer').hidden = true; $('foot-composer').innerHTML = '';
     if (S.stage !== 'flow') { renderIntro(); return; }
     var moved = top && at !== prevAt, cls = S.reveal ? 't-reveal' : (at < prevAt ? 't-back' : 't-fwd'); 
     var p = PAGES[at], inStop = PAGES.filter(function (x) { return x.stop === p.stop; }), k = inStop.indexOf(p) + 1, y = $('org-page').scrollTop;
@@ -1037,7 +1048,9 @@ details.about[open] > summary::after { content:" \2212" }
   $('tab-org').addEventListener('click', function () { show('org'); });
   $('tab-guest').addEventListener('click', function () { show('guest'); });
   $('tab-both').addEventListener('click', function () { show('both'); });
-  $('org-page').addEventListener('click', function (ev) { if (ev.target.closest('#composer-send')) $('next').click(); });
+  $('foot-composer').addEventListener('click', function (ev) { if (ev.target.closest('#composer-send')) $('next').click(); });
+  $('foot-composer').addEventListener('input', function (ev) { var t = ev.target.closest('#trip-prompt'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(124, t.scrollHeight) + 'px'; } });
+  $('foot-composer').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey) && ev.target.closest('#trip-prompt')) { ev.preventDefault(); $('next').click(); } });
   (function () { var zone = document.querySelector('.top-row'), timer; function hide() { zone.classList.remove('show'); }
     zone.addEventListener('click', function () { zone.classList.add('show'); clearTimeout(timer); timer = setTimeout(hide, 4000); }); })();
   mq.addEventListener('change', function () { show(cur); });
