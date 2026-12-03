@@ -437,6 +437,19 @@ details.about[open] > summary::after { content:" \2212" }
 .top-row:hover .tabs, .top-row:focus-within .tabs, .top-row.show .tabs { opacity:1; pointer-events:auto }
 @media (width >= 60rem) { .top-row { height:72px } }
 @media (prefers-reduced-motion: reduce) { .top-row .tabs { transition:none } }
+
+.composer { background:var(--hover); border:1px solid var(--edge-control); border-radius:12px; padding:4px 4px 4px 6px }
+.composer:focus-within { border-color:var(--focus) }
+.composer-line { display:flex; align-items:center; gap:8px }
+.composer-field { flex:1; min-width:0; border:0; background:transparent; color:var(--strong); font-family:var(--font); font-size:15px; line-height:20px; font-weight:400; letter-spacing:0; padding:6px 0; resize:none; outline:none; overflow-y:auto }
+.composer-ctl, .composer-send { flex:none; width:32px; height:32px; display:grid; place-items:center; padding:0; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer }
+.composer-ctl:hover { background:var(--selected); color:var(--strong) }
+.composer-send { background:var(--action); color:var(--on-action) }
+.top-row::before { content:""; position:absolute; top:9px; right:18px; width:36px; height:5px; border-radius:3px; background:var(--muted); opacity:.4; transition:opacity .18s ease, transform .22s cubic-bezier(.2,.8,.2,1) }
+.top-row:hover::before, .top-row:focus-within::before, .top-row.show::before { opacity:0; transform:scaleX(2.4) }
+.top-row .tabs { transform:translateY(-12px) scale(.96); transform-origin:top right; transition:opacity .2s ease, transform .26s cubic-bezier(.2,.8,.2,1) }
+.top-row:hover .tabs, .top-row:focus-within .tabs, .top-row.show .tabs { transform:none }
+@media (prefers-reduced-motion: reduce) { .top-row .tabs, .top-row::before { transition:none; transform:none } }
 </style>
 
 <div class="page">
@@ -884,13 +897,15 @@ details.about[open] > summary::after { content:" \2212" }
     ['Finding things to do', 'near the house', '6 to offer, 4 to decide on the day'],
     ['Putting your trip together', "Alex's 35th", 'Ready']
   ];
+  function ICO(p) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   function renderIntro() {
     var load = S.stage === 'loading'; $('org-page').className = 'scroll';
     $('org-page').innerHTML = load
       ? head('Planning your trip', '') + '<div class="tools">' + TOOLS.map(function (t, i) { if (i > S.step) return '';
           var done = i < S.step; return '<div class="tool"><span class="' + (done ? 'tick' : 'spin') + '" aria-hidden="true">' + (done ? '✓' : '') + '</span><div><code>' + t[0] + '</code><span class="tline">' + t[1] + '</span>' + (done ? '<span class="tline"><span aria-hidden="true">→ </span>' + t[2] + '</span>' : '') + '</div></div>'; }).join('') + (S.step >= TOOLS.length ? '<p class="tools-done">Your trip is ready.</p>' : '') + '</div>'
       : head('Where to?', 'Tell us about the trip in your own words. Paste an invite if you have one.') +
-        '<div class="field"><label for="trip-prompt">Your trip</label><textarea class="inp" id="trip-prompt" rows="8">' + S.prompt + '</textarea></div><p class="cap">Example request.</p>';
+        '<div class="composer"><div class="composer-line"><button type="button" class="composer-ctl" aria-label="Add to your message">' + ICO('<path d="M5 12h14M12 5v14"/>') + '</button><textarea class="composer-field" id="trip-prompt" aria-label="Message" rows="3">' + S.prompt + '</textarea><button type="button" class="composer-ctl" aria-label="Talk instead of type">' + ICO('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>') + '</button><button type="button" class="composer-send" id="composer-send" aria-label="Send">' + ICO('<path d="M12 19V5M5 12l7-7 7 7"/>') + '</button></div></div><p class="cap">Example request.</p>';
+    var ta0 = document.getElementById('trip-prompt'); if (ta0) { ta0.style.height = 'auto'; ta0.style.height = Math.min(260, ta0.scrollHeight) + 'px'; }
     $('bar').innerHTML = ''; $('stop-count').textContent = '';
     $('back').hidden = true; $('flow-nav').hidden = true; $('show-est').hidden = true; $('tt').hidden = true; $('est').hidden = true; $('skip').hidden = true;
     $('next').hidden = load; $('next').disabled = false; $('next').textContent = 'Plan my trip';
@@ -1022,6 +1037,7 @@ details.about[open] > summary::after { content:" \2212" }
   $('tab-org').addEventListener('click', function () { show('org'); });
   $('tab-guest').addEventListener('click', function () { show('guest'); });
   $('tab-both').addEventListener('click', function () { show('both'); });
+  $('org-page').addEventListener('click', function (ev) { if (ev.target.closest('#composer-send')) $('next').click(); });
   (function () { var zone = document.querySelector('.top-row'), timer; function hide() { zone.classList.remove('show'); }
     zone.addEventListener('click', function () { zone.classList.add('show'); clearTimeout(timer); timer = setTimeout(hide, 4000); }); })();
   mq.addEventListener('change', function () { show(cur); });
