@@ -1042,7 +1042,7 @@ details.about[open] > summary::after { content:" \2212" }
   var mq = window.matchMedia('(width < 60rem)'), cur = 'org';
   function show(w) { if (mq.matches && w === 'both') w = 'org'; cur = w; ['org', 'guest', 'both'].forEach(function (k) { $('tab-' + k).setAttribute('aria-selected', String(w === k)); });
     $('tab-both').hidden = mq.matches; $('wrap-org').hidden = w === 'guest'; $('wrap-guest').hidden = w === 'org'; document.querySelector('.screens').classList.toggle('one', w !== 'both'); fit(); }
-  function fit() { [].forEach.call(document.querySelectorAll('.phone'), function (el) { if (mq.matches || el.parentElement.hidden) { el.style.height = ''; return; } var top = el.getBoundingClientRect().top + window.scrollY; el.style.height = Math.max(460, Math.min(900, window.innerHeight - top - 16)) + 'px'; }); }
+  function fit() { [].forEach.call(document.querySelectorAll('.phone'), function (el) { el.style.height = ''; }); }
   document.addEventListener('error', function (ev) { var el = ev.target; if (el && el.classList && el.classList.contains('house')) { var d = document.createElement('div'); d.className = 'photo'; d.textContent = 'Photos from the listing'; el.replaceWith(d); } }, true);
   window.addEventListener('resize', fit); window.addEventListener('load', fit);
   $('tab-org').addEventListener('click', function () { show('org'); });
