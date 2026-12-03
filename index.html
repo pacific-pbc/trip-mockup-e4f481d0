@@ -430,14 +430,17 @@ details.about[open] > summary::after { content:" \2212" }
 @media (width < 60rem) { .top-row .tabs { flex:1 1 100% } }
 .screens.one .screen-label { display:none }
 .card > img.house { width:100%; aspect-ratio:16/9; object-fit:cover; display:block }
+
+.top-row { position:fixed; top:0; right:0; z-index:60; display:block; width:min(340px, 62vw); height:22px; padding:0 }
+.top-row:hover, .top-row:focus-within, .top-row.show { height:72px }
+.top-row .tabs { position:absolute; top:10px; right:12px; width:calc(100% - 24px); max-width:none; margin:0; opacity:0; pointer-events:none; transition:opacity .15s ease; box-shadow:var(--shadow-md) }
+.top-row:hover .tabs, .top-row:focus-within .tabs, .top-row.show .tabs { opacity:1; pointer-events:auto }
+@media (width >= 60rem) { .top-row { height:72px } }
+@media (prefers-reduced-motion: reduce) { .top-row .tabs { transition:none } }
 </style>
 
 <div class="page">
   <div class="top-row">
-  <div class="intro">
-    <h1>Trip setup, as Alex and a guest would see it</h1>
-    <details class="about"><summary>About this mock-up</summary><p>A mock-up of the organizer flow in the group trips PRD: seven steps, filled with what is known for Alex's birthday weekend. Prices are web prices read on 11/28/2026 and 11/29/2026. Nothing is booked and no host or vendor has been asked. Tap through; nothing is saved.</p></details>
-  </div>
   <div class="tabs" role="tablist" aria-label="Screen">
     <button id="tab-org" role="tab" aria-selected="true" aria-controls="wrap-org">Organizer</button>
     <button id="tab-guest" role="tab" aria-selected="false" aria-controls="wrap-guest">Guest</button>
@@ -1019,6 +1022,8 @@ details.about[open] > summary::after { content:" \2212" }
   $('tab-org').addEventListener('click', function () { show('org'); });
   $('tab-guest').addEventListener('click', function () { show('guest'); });
   $('tab-both').addEventListener('click', function () { show('both'); });
+  (function () { var zone = document.querySelector('.top-row'), timer; function hide() { zone.classList.remove('show'); }
+    zone.addEventListener('click', function () { zone.classList.add('show'); clearTimeout(timer); timer = setTimeout(hide, 4000); }); })();
   mq.addEventListener('change', function () { show(cur); });
   render(true); show(cur);
 })();
